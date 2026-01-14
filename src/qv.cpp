@@ -105,10 +105,14 @@ QSize QV::sizeHint() const
 // Helper: read file into string (for shader loading)
 static QString readFile(QString fileName)
 {
+    QString s;
     QFile f(fileName);
-    f.open(QIODevice::ReadOnly);
-    QTextStream in(&f);
-    return in.readAll();
+    bool ok = f.open(QIODevice::ReadOnly);
+    if (ok) {
+        QTextStream in(&f);
+        s = in.readAll();
+    }
+    return s;
 }
 
 void QV::initializeGL()

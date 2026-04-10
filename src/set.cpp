@@ -2,6 +2,8 @@
  * Copyright (C) 2019, 2020, 2021, 2022
  * Computer Graphics Group, University of Siegen
  * Written by Martin Lambers <martin.lambers@uni-siegen.de>
+ * Copyright (C) 2026
+ * Martin Lambers <marlam@marlam.de>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -36,6 +38,7 @@ bool Set::addFile(const std::string& fileName, std::string& errorMessage)
     File file;
     if (file.init(fileName, _importerHints, errorMessage)) {
         _files.push_back(file);
+        _marks.push_back(false);
         _parameters.push_back(Parameters());
         return true;
     } else {
@@ -54,12 +57,14 @@ void Set::removeFile(int removeIndex)
         if (removeIndex == fileCount() - 1) {
             ret = setFileIndex(fileCount() - 2, tmpErrMsg);
             _files.erase(_files.begin() + removeIndex);
+            _marks.erase(_marks.begin() + removeIndex);
             _parameters.erase(_parameters.begin() + removeIndex);
             if (!ret)
                 setFileIndex(-1, tmpErrMsg);
         } else {
             ret = setFileIndex(fileIndex() + 1, tmpErrMsg);
             _files.erase(_files.begin() + removeIndex);
+            _marks.erase(_marks.begin() + removeIndex);
             _parameters.erase(_parameters.begin() + removeIndex);
             if (!ret)
                 setFileIndex(-1, tmpErrMsg);
@@ -68,10 +73,12 @@ void Set::removeFile(int removeIndex)
         }
     } else if (removeIndex < fileIndex()) {
         _files.erase(_files.begin() + removeIndex);
+        _marks.erase(_marks.begin() + removeIndex);
         _parameters.erase(_parameters.begin() + removeIndex);
         _fileIndex--;
     } else { // fileIndex() < removeIndex
         _files.erase(_files.begin() + removeIndex);
+        _marks.erase(_marks.begin() + removeIndex);
         _parameters.erase(_parameters.begin() + removeIndex);
     }
     if (removeIndex == parameterIndex()) {
@@ -149,13 +156,40 @@ void Set::setApplyCurrentParametersToAllFiles(bool flag)
         _parameterIndex = fileIndex();
 }
 
+bool Set::getFileMark(int fileIndex) const
+{
+    bool m = false;
+    if (fileIndex >= 0 && fileIndex < fileCount())
+        m = _marks[fileIndex];
+    return m;
+}
+
+void Set::setFileMark(int fileIndex, bool mark)
+{
+    if (fileIndex >= 0 && fileIndex < fileCount())
+        _marks[fileIndex] = mark;
+}
+
+std::vector<std::string> Set::getMarkedFileNames() const
+{
+    std::vector<std::string> list;
+    for (size_t i = 0; i < _files.size(); i++) {
+        if (_marks[i])
+            list.push_back(_files[i].fileName());
+    }
+    return list;
+}
+
 std::string Set::currentDescription()
 {
     std::string desc;
     std::string dummyErrorMsg;
     if (currentFile()) {
+        if (getFileMark(fileIndex())) {
+            desc += "☒ ";
+        }
         if (fileCount() > 1) {
-            desc = std::to_string(fileIndex() + 1)
+            desc += std::to_string(fileIndex() + 1)
                 + '/' + std::to_string(fileCount()) + ' ';
         }
         std::string fileName = std::filesystem::path(currentFile()->fileName()).filename().string();

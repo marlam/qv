@@ -2,7 +2,7 @@
  * Copyright (C) 2019, 2020, 2021, 2022
  * Computer Graphics Group, University of Siegen
  * Written by Martin Lambers <martin.lambers@uni-siegen.de>
- * Copyright (C) 2023, 2024, 2025
+ * Copyright (C) 2023, 2024, 2025, 2026
  * Martin Lambers <marlam@marlam.de>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -127,6 +127,8 @@ public:
     void openFile();
     void closeFile();
     void reloadFile();
+    void fileToggleMark();
+    void fileRunCmdOnMarked();
     void adjustFileIndex(int offset);
     void adjustFrameIndex(int offset);
     void setChannelIndex(int index);

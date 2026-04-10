@@ -2,7 +2,7 @@
  * Copyright (C) 2019, 2020, 2021, 2022
  * Computer Graphics Group, University of Siegen
  * Written by Martin Lambers <martin.lambers@uni-siegen.de>
- * Copyright (C) 2023, 2024, 2025
+ * Copyright (C) 2023, 2024, 2025, 2026
  * Martin Lambers <marlam@marlam.de>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -79,7 +79,9 @@ void OverlayInfo::update(unsigned int tex, int widthInPixels, Set& set)
 
     line = QString(" ") + std::filesystem::path(file->fileName()).filename().string().c_str();
     if (set.fileCount() > 1)
-        line.prepend(QString(" file %1/%2:").arg(set.fileIndex() + 1).arg(set.fileCount()));
+        line.prepend(QString(" %1/%2 ").arg(set.fileIndex() + 1).arg(set.fileCount()));
+    if (set.getFileMark(set.fileIndex()))
+        line.prepend(QString(" ☒"));
     sl << line;
     line = QString(" %1x%2, %3 x %4 (%5)").arg(frame->width()).arg(frame->height())
         .arg(frame->channelCount()).arg(TGD::typeToString(frame->type()))

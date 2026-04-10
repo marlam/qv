@@ -1,6 +1,8 @@
 /*
  * Copyright (C) 2019 Computer Graphics Group, University of Siegen
  * Written by Martin Lambers <martin.lambers@uni-siegen.de>
+ * Copyright (C) 2026
+ * Martin Lambers <marlam@marlam.de>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -31,6 +33,7 @@ class Set {
 private:
     TGD::TagList _importerHints;
     std::vector<File> _files;
+    std::vector<bool> _marks;
     std::vector<Parameters> _parameters;
     int _fileIndex;
     bool _keepParameterIndex;
@@ -57,6 +60,10 @@ public:
     int parameterIndex() const { return _parameterIndex; }
     Parameters* parameters(int index) { return &(_parameters[index]); }
     Parameters* currentParameters() { return parameterIndex() >= 0 ? parameters(parameterIndex()) : nullptr; }
+
+    bool getFileMark(int fileIndex) const;
+    void setFileMark(int fileIndex, bool mark);
+    std::vector<std::string> getMarkedFileNames() const;
 
     std::string currentDescription();
 };

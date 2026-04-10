@@ -2,7 +2,7 @@
  * Copyright (C) 2019, 2020, 2021, 2022
  * Computer Graphics Group, University of Siegen
  * Written by Martin Lambers <martin.lambers@uni-siegen.de>
- * Copyright (C) 2023, 2024, 2025
+ * Copyright (C) 2023, 2024, 2025, 2026
  * Martin Lambers <marlam@marlam.de>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -38,6 +38,13 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QIcon>
+#include <QDialog>
+#include <QLabel>
+#include <QRadioButton>
+#include <QLineEdit>
+#include <QGridLayout>
+#include <QPushButton>
+#include <QProcess>
 
 #include "qv.hpp"
 #include "gl.hpp"
@@ -767,6 +774,84 @@ void QV::closeFile()
         QGuiApplication::restoreOverrideCursor();
         this->updateTitle();
         this->updateView();
+    }
+}
+
+void QV::fileToggleMark()
+{
+    if (haveCurrentFile()) {
+        _set.setFileMark(_set.fileIndex(), !_set.getFileMark(_set.fileIndex()));
+        this->updateTitle();
+        this->updateView();
+    }
+}
+
+void QV::fileRunCmdOnMarked()
+{
+    std::vector<std::string> fileNames = _set.getMarkedFileNames();
+
+    QDialog *dialog = new QDialog(this);
+    dialog->setWindowTitle(tr("Run command on marked files"));
+
+    QLabel *label1 = new QLabel(tr("%1 files are marked.").arg(fileNames.size()));
+    QRadioButton *rbtn1 = new QRadioButton(tr("Run one command on all marked files at once"));
+    rbtn1->setChecked(false);
+    QRadioButton *rbtn2 = new QRadioButton(tr("Run separate command for each marked file"));
+    rbtn2->setChecked(true);
+    QLabel *label2 = new QLabel(tr("The file name(s) will be appended in single quotes"));
+    QLabel *label3 = new QLabel(tr("to the following command, which is passed to /bin/sh:"));
+    QLineEdit *cmd = new QLineEdit("echo");
+
+    QPushButton *cancelBtn = new QPushButton(tr("Cancel"));
+    QPushButton *okBtn = new QPushButton(tr("OK"));
+    okBtn->setDefault(true);
+    connect(cancelBtn, SIGNAL(clicked()), dialog, SLOT(reject()));
+    connect(okBtn, SIGNAL(clicked()), dialog, SLOT(accept()));
+
+    QGridLayout *layout = new QGridLayout();
+    layout->addWidget(label1, 0, 0, 1, 2);
+    layout->addWidget(rbtn1, 1, 0, 1, 2);
+    layout->addWidget(rbtn2, 2, 0, 1, 2);
+    layout->addWidget(label2, 3, 0, 1, 2);
+    layout->addWidget(label3, 4, 0, 1, 2);
+    layout->addWidget(cmd, 5, 0, 1, 2);
+    layout->addWidget(cancelBtn, 6, 0);
+    layout->addWidget(okBtn, 6, 1);
+    dialog->setLayout(layout);
+    dialog->exec();
+
+    if (dialog->result() == QDialog::Accepted && fileNames.size() > 0 && !cmd->text().isEmpty()) {
+        QGuiApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
+        if (rbtn1->isChecked()) {
+            QStringList args;
+            args.append("-c");
+            QString command = cmd->text();
+            for (size_t i = 0; i < fileNames.size(); i++) {
+                command.append(QString(" '"));
+                command.append(QString(fileNames[i].c_str()));
+                command.append(QString('\''));
+            }
+            args.append(command);
+            QProcess p;
+            p.setProcessChannelMode(QProcess::ForwardedChannels);
+            p.start("/bin/sh", args);
+            p.waitForFinished(-1);
+        } else if (rbtn2->isChecked()) {
+            for (size_t i = 0; i < fileNames.size(); i++) {
+                QStringList args;
+                args.append("-c");
+                QString command = cmd->text();
+                command.append(QString(" '"));
+                command.append(QString(fileNames[i].c_str()));
+                command.append(QString('\''));
+                args.append(command);
+                QProcess p;
+                p.setProcessChannelMode(QProcess::ForwardedChannels);
+                p.start("/bin/sh", args);
+                p.waitForFinished(-1);
+            }
+        }
+        QGuiApplication::restoreOverrideCursor();
     }
 }
 

@@ -2,7 +2,7 @@
  * Copyright (C) 2020, 2021, 2022
  * Computer Graphics Group, University of Siegen
  * Written by Martin Lambers <martin.lambers@uni-siegen.de>
- * Copyright (C) 2023, 2024, 2025
+ * Copyright (C) 2023, 2024, 2025, 2026
  * Martin Lambers <marlam@marlam.de>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -83,6 +83,16 @@ Gui::Gui(Set& set) : QMainWindow(),
     _fileCopyCurrentViewAction->setShortcuts({ Qt::Key_C | Qt::AltModifier });
     connect(_fileCopyCurrentViewAction, SIGNAL(triggered()), this, SLOT(fileCopyCurrentView()));
     addQVAction(_fileCopyCurrentViewAction, fileMenu);
+    fileMenu->addSeparator();
+    _fileToggleMarkAction = new QAction("Mark file", this);
+    _fileToggleMarkAction->setShortcuts({ Qt::Key_X });
+    _fileToggleMarkAction->setCheckable(true);
+    connect(_fileToggleMarkAction, SIGNAL(triggered()), this, SLOT(fileToggleMark()));
+    addQVAction(_fileToggleMarkAction, fileMenu);
+    _fileRunCmdOnMarkedAction = new QAction("Run command on marked files", this);
+    _fileRunCmdOnMarkedAction->setShortcuts({ Qt::Key_R });
+    connect(_fileRunCmdOnMarkedAction, SIGNAL(triggered()), this, SLOT(fileRunCmdOnMarked()));
+    addQVAction(_fileRunCmdOnMarkedAction, fileMenu);
     fileMenu->addSeparator();
     _fileNextAction = new QAction("Jump to next file", this);
     _fileNextAction->setShortcuts({ Qt::Key_Right });
@@ -404,6 +414,17 @@ void Gui::fileCopyView()
     _qv->copyView(true);
 }
 
+void Gui::fileToggleMark()
+{
+    _qv->fileToggleMark();
+    updateFromParameters();
+}
+
+void Gui::fileRunCmdOnMarked()
+{
+    _qv->fileRunCmdOnMarked();
+}
+
 void Gui::fileNext()
 {
     _qv->adjustFileIndex(+1);
@@ -712,6 +733,8 @@ void Gui::updateFromParameters()
     _fileSaveViewAction->setEnabled(file);
     _fileCopyCurrentViewAction->setEnabled(file);
     _fileCopyViewAction->setEnabled(file);
+    _fileToggleMarkAction->setEnabled(file);
+    _fileToggleMarkAction->setChecked(_set.getFileMark(_set.fileIndex()));
     _fileNextAction->setEnabled(file && _set.fileCount() > 1 && _set.fileIndex() < _set.fileCount() - 1);
     _filePrevAction->setEnabled(file && _set.fileCount() > 1 && _set.fileIndex() > 0);
     _fileNext10Action->setEnabled(file && _set.fileCount() > 1 && _set.fileIndex() < _set.fileCount() - 1);

@@ -1,6 +1,8 @@
 /*
  * Copyright (C) 2020 Computer Graphics Group, University of Siegen
  * Written by Martin Lambers <martin.lambers@uni-siegen.de>
+ * Copyright (C) 2026
+ * Martin Lambers <marlam@marlam.de>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -46,6 +48,8 @@ private:
     QAction* _fileSaveViewAction;
     QAction* _fileCopyCurrentViewAction;
     QAction* _fileCopyViewAction;
+    QAction* _fileToggleMarkAction;
+    QAction* _fileRunCmdOnMarkedAction;
     QAction* _fileNextAction;
     QAction* _filePrevAction;
     QAction* _fileNext10Action;
@@ -113,6 +117,8 @@ private slots:
     void fileSaveView();
     void fileCopyCurrentView();
     void fileCopyView();
+    void fileToggleMark();
+    void fileRunCmdOnMarked();
     void fileNext();
     void filePrev();
     void fileNext10();

@@ -84,11 +84,16 @@ Gui::Gui(Set& set) : QMainWindow(),
     connect(_fileCopyCurrentViewAction, SIGNAL(triggered()), this, SLOT(fileCopyCurrentView()));
     addQVAction(_fileCopyCurrentViewAction, fileMenu);
     fileMenu->addSeparator();
-    _fileToggleMarkAction = new QAction("Mark file", this);
+    _fileToggleMarkAction = new QAction("Toggle file mark", this);
     _fileToggleMarkAction->setShortcuts({ Qt::Key_X });
     _fileToggleMarkAction->setCheckable(true);
     connect(_fileToggleMarkAction, SIGNAL(triggered()), this, SLOT(fileToggleMark()));
     addQVAction(_fileToggleMarkAction, fileMenu);
+    _fileToggleAllMarksAction = new QAction("Toggle all file marks", this);
+    _fileToggleAllMarksAction->setShortcuts({ Qt::Key_X | Qt::ShiftModifier });
+    _fileToggleAllMarksAction->setCheckable(true);
+    connect(_fileToggleAllMarksAction, SIGNAL(triggered()), this, SLOT(fileToggleAllMarks()));
+    addQVAction(_fileToggleAllMarksAction, fileMenu);
     _fileRunCmdOnMarkedAction = new QAction("Run command on marked files", this);
     _fileRunCmdOnMarkedAction->setShortcuts({ Qt::Key_R });
     connect(_fileRunCmdOnMarkedAction, SIGNAL(triggered()), this, SLOT(fileRunCmdOnMarked()));
@@ -420,6 +425,12 @@ void Gui::fileToggleMark()
     updateFromParameters();
 }
 
+void Gui::fileToggleAllMarks()
+{
+    _qv->fileToggleAllMarks();
+    updateFromParameters();
+}
+
 void Gui::fileRunCmdOnMarked()
 {
     _qv->fileRunCmdOnMarked();
@@ -735,6 +746,8 @@ void Gui::updateFromParameters()
     _fileCopyViewAction->setEnabled(file);
     _fileToggleMarkAction->setEnabled(file);
     _fileToggleMarkAction->setChecked(_set.getFileMark(_set.fileIndex()));
+    _fileToggleAllMarksAction->setEnabled(file);
+    _fileRunCmdOnMarkedAction->setEnabled(file);
     _fileNextAction->setEnabled(file && _set.fileCount() > 1 && _set.fileIndex() < _set.fileCount() - 1);
     _filePrevAction->setEnabled(file && _set.fileCount() > 1 && _set.fileIndex() > 0);
     _fileNext10Action->setEnabled(file && _set.fileCount() > 1 && _set.fileIndex() < _set.fileCount() - 1);

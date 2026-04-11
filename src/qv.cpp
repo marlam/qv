@@ -53,6 +53,7 @@
 QV::QV(Set& set, QWidget* parent) :
     QOpenGLWidget(parent),
     _set(set),
+    _lastCommand("echo {} >> list.txt"),
     _dragMode(false),
     overlayInfoActive(false),
     overlayValueActive(false),
@@ -786,6 +787,14 @@ void QV::fileToggleMark()
     }
 }
 
+void QV::fileToggleAllMarks()
+{
+    for (int i = 0; i < _set.fileCount(); i++)
+        _set.setFileMark(i, !_set.getFileMark(i));
+    this->updateTitle();
+    this->updateView();
+}
+
 void QV::fileRunCmdOnMarked()
 {
     std::vector<std::string> fileNames = _set.getMarkedFileNames();
@@ -798,9 +807,9 @@ void QV::fileRunCmdOnMarked()
     rbtn1->setChecked(false);
     QRadioButton *rbtn2 = new QRadioButton(tr("Run separate command for each marked file"));
     rbtn2->setChecked(true);
-    QLabel *label2 = new QLabel(tr("The file name(s) will be appended in single quotes"));
-    QLabel *label3 = new QLabel(tr("to the following command, which is passed to /bin/sh:"));
-    QLineEdit *cmd = new QLineEdit("echo");
+    QLabel *label2 = new QLabel(tr("The following command will be passed to /bin/sh"));
+    QLabel *label3 = new QLabel(tr("with {} replaced by the file name(s) in single quotes:"));
+    QLineEdit *cmd = new QLineEdit(_lastCommand);
 
     QPushButton *cancelBtn = new QPushButton(tr("Cancel"));
     QPushButton *okBtn = new QPushButton(tr("OK"));
@@ -820,38 +829,46 @@ void QV::fileRunCmdOnMarked()
     dialog->setLayout(layout);
     dialog->exec();
 
-    if (dialog->result() == QDialog::Accepted && fileNames.size() > 0 && !cmd->text().isEmpty()) {
-        QGuiApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
-        if (rbtn1->isChecked()) {
-            QStringList args;
-            args.append("-c");
-            QString command = cmd->text();
-            for (size_t i = 0; i < fileNames.size(); i++) {
-                command.append(QString(" '"));
-                command.append(QString(fileNames[i].c_str()));
-                command.append(QString('\''));
-            }
-            args.append(command);
-            QProcess p;
-            p.setProcessChannelMode(QProcess::ForwardedChannels);
-            p.start("/bin/sh", args);
-            p.waitForFinished(-1);
-        } else if (rbtn2->isChecked()) {
-            for (size_t i = 0; i < fileNames.size(); i++) {
+    if (dialog->result() == QDialog::Accepted && !cmd->text().isEmpty()) {
+        _lastCommand = cmd->text();
+        if (fileNames.size() > 0) {
+            QGuiApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
+            if (rbtn1->isChecked()) {
+                QString fileList;
+                for (size_t i = 0; i < fileNames.size(); i++) {
+                    if (i > 0)
+                        fileList.append(' ');
+                    fileList.append('\'');
+                    fileList.append(fileNames[i].c_str());
+                    fileList.append('\'');
+                }
+                QString command = cmd->text();
+                command.replace("{}", fileList);
                 QStringList args;
                 args.append("-c");
-                QString command = cmd->text();
-                command.append(QString(" '"));
-                command.append(QString(fileNames[i].c_str()));
-                command.append(QString('\''));
                 args.append(command);
                 QProcess p;
                 p.setProcessChannelMode(QProcess::ForwardedChannels);
                 p.start("/bin/sh", args);
                 p.waitForFinished(-1);
+            } else if (rbtn2->isChecked()) {
+                for (size_t i = 0; i < fileNames.size(); i++) {
+                    QString file = "'";
+                    file.append(fileNames[i].c_str());
+                    file.append('\'');
+                    QString command = cmd->text();
+                    command.replace("{}", file);
+                    QStringList args;
+                    args.append("-c");
+                    args.append(command);
+                    QProcess p;
+                    p.setProcessChannelMode(QProcess::ForwardedChannels);
+                    p.start("/bin/sh", args);
+                    p.waitForFinished(-1);
+                }
             }
+            QGuiApplication::restoreOverrideCursor();
         }
-        QGuiApplication::restoreOverrideCursor();
     }
 }
 

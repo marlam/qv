@@ -48,6 +48,7 @@ Q_OBJECT
 
 private:
     Set& _set;
+    QString _lastCommand;
     QSize _sizeHint;
     int _w, _h;
     std::vector<unsigned int> _cachedTextures;
@@ -128,6 +129,7 @@ public:
     void closeFile();
     void reloadFile();
     void fileToggleMark();
+    void fileToggleAllMarks();
     void fileRunCmdOnMarked();
     void adjustFileIndex(int offset);
     void adjustFrameIndex(int offset);

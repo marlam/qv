@@ -49,6 +49,7 @@ private:
     QAction* _fileCopyCurrentViewAction;
     QAction* _fileCopyViewAction;
     QAction* _fileToggleMarkAction;
+    QAction* _fileToggleAllMarksAction;
     QAction* _fileRunCmdOnMarkedAction;
     QAction* _fileNextAction;
     QAction* _filePrevAction;
@@ -118,6 +119,7 @@ private slots:
     void fileCopyCurrentView();
     void fileCopyView();
     void fileToggleMark();
+    void fileToggleAllMarks();
     void fileRunCmdOnMarked();
     void fileNext();
     void filePrev();

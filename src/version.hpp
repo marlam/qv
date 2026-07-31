@@ -1,1 +1,1 @@
-#define QV_VERSION "6.0"
+#define QV_VERSION "6.1"

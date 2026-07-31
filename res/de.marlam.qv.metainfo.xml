@@ -46,6 +46,11 @@
   <url type="homepage">https://marlam.de/qv</url>
 
   <releases>
+    <release version="6.1" date="2026-08-01">
+      <description>
+        <p>This release adds a new "mark file" feature that lets you mark files for custom actions.</p>
+      </description>
+    </release>
     <release version="6.0" date="2025-06-02">
       <description>
         <p>Add support for out-of-core visualization and for watching data updates as they happen.</p>

@@ -2,7 +2,7 @@
  * Copyright (C) 2019, 2020, 2021, 2022
  * Computer Graphics Group, University of Siegen
  * Written by Martin Lambers <martin.lambers@uni-siegen.de>
- * Copyright (C) 2023, 2024, 2025
+ * Copyright (C) 2023, 2024, 2025, 2026
  * Martin Lambers <marlam@marlam.de>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -208,13 +208,11 @@ void Frame::init(const TGD::ArrayContainer& a)
         quadDims[1] = height();
     }
     _quadLevel0Description = TGD::ArrayDescription(quadDims, channelCount(), quadType);
-    int level = 0;
     int quadsX = std::max(width() / quadWidth() + (width() % quadWidth() ? 1 : 0), 1);
     int quadsY = std::max(height() / quadHeight() + (height() % quadHeight() ? 1 : 0), 1);
     _quadTreeWidths.push_back(quadsX);
     _quadTreeHeights.push_back(quadsY);
     while (quadsX > 1 || quadsY > 1) {
-        level++;
         quadsX = quadsX / 2 + quadsX % 2;
         quadsY = quadsY / 2 + quadsY % 2;
         _quadTreeWidths.push_back(quadsX);

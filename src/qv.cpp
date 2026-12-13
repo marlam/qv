@@ -147,6 +147,10 @@ void QV::initializeGL()
     fprintf(stderr, "%d %d %d\n", red_bits, green_bits, blue_bits);
 #endif
 
+    // Explicitly set alpha to 1 when clearing, to work around a bug in the proprietary
+    // Nvidia driver on Wayland which does not honor opaque surfaces.
+    gl->glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
     gl->glGenTextures(1, &_colorMapTex);
     gl->glGenTextures(1, &_overlayColorMapTex);
     gl->glGenTextures(1, &_overlayFallbackTex);

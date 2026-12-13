@@ -2,7 +2,7 @@
  * Copyright (C) 2019, 2020, 2021, 2022
  * Computer Graphics Group, University of Siegen
  * Written by Martin Lambers <martin.lambers@uni-siegen.de>
- * Copyright (C) 2023, 2024, 2025
+ * Copyright (C) 2023, 2024, 2025, 2026
  * Martin Lambers <marlam@marlam.de>
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -45,6 +45,7 @@
 #include <QMessageBox>
 #include <QSurfaceFormat>
 #include <QOpenGLContext>
+#include <QOffscreenSurface>
 
 #include "version.hpp"
 #include "alloc.hpp"
@@ -136,20 +137,34 @@ int main(int argc, char* argv[])
 
     int r = 0;
     if (!err) {
-        // Set the OpenGL context parameters
-        QSurfaceFormat format;
-        format.setRedBufferSize(10);
-        format.setGreenBufferSize(10);
-        format.setBlueBufferSize(10);
-        format.setAlphaBufferSize(0);
-        format.setStencilBufferSize(0);
-        if (QOpenGLContext::openGLModuleType() == QOpenGLContext::LibGLES) {
-            format.setVersion(3, 0);
-        } else {
-            format.setProfile(QSurfaceFormat::CoreProfile);
-            format.setVersion(3, 3);
+        // Set the OpenGL context parameters.
+        // On EGL/Wayland with proprietary Nvidia drivers, we cannot request
+        // 10 bits per color channel since all context creations fail once we
+        // try that (resetting the default format to 8 bits per channel does
+        // not help).
+        bool nvidiaWorkaround = false;
+        if (QGuiApplication::platformName().contains("wayland", Qt::CaseInsensitive)) {
+            QOffscreenSurface testSurface;
+            testSurface.create();
+            if (testSurface.isValid()) {
+                QOpenGLContext testContext;
+                if (testContext.create() && testContext.makeCurrent(&testSurface)) {
+                    QOpenGLFunctions* gl = testContext.functions();
+                    const char* versionRaw = reinterpret_cast<const char*>(gl->glGetString(GL_VERSION));
+                    const QString version = versionRaw ? QString::fromLatin1(versionRaw) : QString();
+                    if (version.contains("nvidia", Qt::CaseInsensitive))
+                        nvidiaWorkaround = true;
+                }
+            }
         }
-        QSurfaceFormat::setDefaultFormat(format);
+        if (!nvidiaWorkaround) {
+            QSurfaceFormat format;
+            format.setRedBufferSize(10);
+            format.setGreenBufferSize(10);
+            format.setBlueBufferSize(10);
+            format.setAlphaBufferSize(2);
+            QSurfaceFormat::setDefaultFormat(format);
+        }
         // Create and show GUI
         Gui gui(set);
         gui.show();
